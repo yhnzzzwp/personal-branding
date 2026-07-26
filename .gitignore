@@ -1,0 +1,4 @@
+# Raw camera originals stay out of the repo (6.4MB+ each)
+DSCF2302.JPEG
+.claude/
+.DS_Store

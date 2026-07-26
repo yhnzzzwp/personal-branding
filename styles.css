@@ -1,20 +1,27 @@
+/* =========================================================
+   YOHANES.LOG — OBSIDIAN LIQUID GLASS
+   Static, framework-free. Every pane is CSS backdrop-filter,
+   GPU-composited; animations touch transform/opacity only.
+   ========================================================= */
 :root{
-  --bg:#0a0a0b;
-  --bg-2:#0f0f11;
-  --surface:#141416;
-  --surface-2:#1a1a1d;
+  --bg:#050507;
+  --surface:rgba(255,255,255,.05);
+  --surface-2:rgba(255,255,255,.09);
   --line:rgba(255,255,255,.08);
-  --line-2:rgba(255,255,255,.14);
-  --ink:#ededee;
-  --muted:#86868c;
-  --faint:#56565c;
-  --gold:#e3b341;
-  --gold-2:#f0cf7a;
-  --gold-dim:rgba(227,179,65,.14);
+  --line-2:rgba(255,255,255,.15);
+  --hairline:rgba(255,255,255,.06);
+  --ink:#f2f2f4;
+  --muted:#9a9aa2;
+  --faint:#8f8f99;
+  --gold:#e8b64c;
+  --gold-2:#f5d78a;
+  --gold-dim:rgba(232,182,76,.14);
   --up:#5bd17a;
-  --down:#e26d6d;
+  --down:#e4737f;
   --max:1240px;
   --ease:cubic-bezier(.22,1,.36,1);
+  --blur:20px;
+  --r:22px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -27,18 +34,47 @@ body{
   overflow-x:hidden;
   position:relative;
 }
-body::before{
-  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:
-    radial-gradient(900px 600px at 78% -8%, rgba(227,179,65,.10), transparent 60%),
-    radial-gradient(700px 500px at -5% 12%, rgba(91,209,122,.05), transparent 55%);
-}
+/* film grain — static data-uri, zero requests */
 body::after{
-  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.035;
+  content:"";position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.032;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+main,footer{position:relative;z-index:1}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 28px}
+.mono-label{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.gold{color:var(--gold)}
+::selection{background:var(--gold);color:#0a0a0b}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+section{scroll-margin-top:96px}
+
+/* =========================================================
+   AMBIENT STAGE — the light the glass refracts.
+   Blobs are pre-blurred radial gradients (no filter cost),
+   animated on transform only.
+   ========================================================= */
+.stage{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.aurora{position:absolute;border-radius:50%;will-change:transform}
+.au-1{
+  width:74vmax;height:74vmax;left:-18vmax;top:-28vmax;
+  background:radial-gradient(circle,rgba(232,182,76,.17),rgba(232,182,76,.05) 45%,transparent 68%);
+  animation:drift1 36s ease-in-out infinite alternate;
+}
+.au-2{
+  width:62vmax;height:62vmax;right:-22vmax;top:4vmax;
+  background:radial-gradient(circle,rgba(66,168,196,.13),rgba(66,168,196,.04) 48%,transparent 70%);
+  animation:drift2 46s ease-in-out infinite alternate;
+}
+.au-3{
+  width:58vmax;height:58vmax;left:18vw;bottom:-32vmax;
+  background:radial-gradient(circle,rgba(118,104,224,.12),rgba(118,104,224,.03) 50%,transparent 68%);
+  animation:drift3 54s ease-in-out infinite alternate;
+}
+@keyframes drift1{to{transform:translate3d(9vw,7vh,0) scale(1.12)}}
+@keyframes drift2{to{transform:translate3d(-8vw,10vh,0) scale(1.18)}}
+@keyframes drift3{to{transform:translate3d(7vw,-9vh,0) scale(1.08)}}
 .grid-bg{
-  position:fixed;inset:0;z-index:0;pointer-events:none;
+  position:absolute;inset:0;
   background-image:
     linear-gradient(var(--line) 1px,transparent 1px),
     linear-gradient(90deg,var(--line) 1px,transparent 1px);
@@ -47,238 +83,468 @@ body::after{
   mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 5%,transparent 75%);
   opacity:.5;
 }
-main,header,footer{position:relative;z-index:1}
-a{color:inherit;text-decoration:none}
-.wrap{max-width:var(--max);margin:0 auto;padding:0 28px}
-.mono-label{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
-.gold{color:var(--gold)}
-::selection{background:var(--gold);color:#0a0a0b}
 
-/* ---------- ticker ---------- */
-.ticker{
-  border-bottom:1px solid var(--line);background:rgba(10,10,11,.7);
-  backdrop-filter:blur(8px);font-size:11.5px;overflow:hidden;white-space:nowrap;
-  position:relative;height:34px;display:flex;align-items:center;
+/* =========================================================
+   GLASS MATERIAL SYSTEM
+   .glass       — primary pane (cards, panels, terminal)
+   .glass-flat  — hairline pane (ticker, chips) : lighter blur
+   .glass-group — merged capsule for grouped pills/links
+   Refraction rim = gradient border via mask; specular top
+   edge via inset shadow. No nested backdrop-filters.
+   ========================================================= */
+.glass,.glass-flat,.glass-group,.navcap,.dock,.cta{
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(170%);
+  backdrop-filter:blur(var(--blur)) saturate(170%);
 }
-.ticker-track{display:inline-flex;gap:38px;padding-left:28px;animation:slide 38s linear infinite;will-change:transform}
-.ticker:hover .ticker-track{animation-play-state:paused}
+.glass{
+  position:relative;
+  background:linear-gradient(135deg,rgba(255,255,255,.065),rgba(255,255,255,.02) 40%,rgba(255,255,255,.045));
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:var(--r);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 -1px 0 rgba(255,255,255,.03),
+    0 26px 70px -36px rgba(0,0,0,.85);
+}
+.glass::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(150deg,rgba(255,255,255,.42),rgba(255,255,255,.05) 26%,transparent 52%,var(--gold-dim) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+  opacity:.75;
+}
+.glass-flat{
+  --blur:12px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--hairline);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+}
+.glass-group{
+  --blur:16px;
+  display:inline-flex;flex-wrap:wrap;gap:4px;padding:5px;
+  background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:26px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.11),0 18px 50px -30px rgba(0,0,0,.8);
+}
+
+/* =========================================================
+   TICKER — hairline glass strip, scrolls away with the page
+   ========================================================= */
+.ticker{
+  position:relative;z-index:5;
+  border-bottom:1px solid var(--hairline);border-left:0;border-right:0;border-top:0;
+  font-size:11.5px;overflow:hidden;white-space:nowrap;
+  height:34px;display:flex;align-items:center;
+}
+html:not(.js) .ticker{display:none}
+/* spacing lives inside each item (margin, no gap/padding) so translateX(-50%)
+   lands exactly on the seam; JS builds 3 item-sets per half */
+.ticker-track{display:inline-flex;animation:slide 114s linear infinite;will-change:transform}
+.ticker:hover .ticker-track,.ticker.paused .ticker-track{animation-play-state:paused}
 @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.tk{display:inline-flex;gap:8px;align-items:center;letter-spacing:.05em}
+.tk{display:inline-flex;gap:8px;align-items:center;letter-spacing:.05em;margin-right:38px}
+.tk-pause{
+  position:absolute;right:0;top:0;bottom:0;width:38px;border:0;cursor:pointer;
+  color:var(--faint);font-size:10px;line-height:1;
+  background:linear-gradient(90deg,transparent,rgba(5,5,7,.85) 45%);
+}
+.tk-pause:hover,.tk-pause:focus-visible{color:var(--ink)}
 .tk b{color:var(--muted);font-weight:500}
 .tk .v{color:var(--ink);font-weight:600}
 .tk .up{color:var(--up)} .tk .down{color:var(--down)}
 
-/* ---------- header ---------- */
-header{position:sticky;top:0;z-index:50;background:rgba(10,10,11,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.nav{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
-.brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:.04em;flex-shrink:0}
-.monogram{width:26px;height:26px;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-size:12px;font-weight:700;border-radius:5px}
-.nav-links{display:flex;gap:30px;font-size:12.5px;letter-spacing:.06em}
-.nav-links a{color:var(--muted);transition:color .25s}
-.nav-links a:hover{color:var(--ink)}
+/* =========================================================
+   FLOATING CAPSULE NAV — sticky glass, specular sweep on load
+   ========================================================= */
+.topbar{position:sticky;top:12px;z-index:50;display:flex;justify-content:center;padding:12px 16px 0}
+.navcap{
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  width:min(1080px,100%);
+  padding:11px 22px;
+  border-radius:100px;
+  background:linear-gradient(135deg,rgba(20,20,26,.62),rgba(14,14,18,.48));
+  border:1px solid rgba(255,255,255,.10);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.14),
+    inset 0 -1px 0 rgba(255,255,255,.03),
+    0 18px 50px -20px rgba(0,0,0,.8);
+}
+.navcap::after{
+  content:"";position:absolute;top:0;bottom:0;left:-45%;width:42%;pointer-events:none;
+  background:linear-gradient(105deg,transparent,rgba(255,255,255,.12),transparent);
+  transform:skewX(-14deg) translateX(0);
+  animation:sweep 1.7s var(--ease) .5s 1 forwards;
+}
+@keyframes sweep{to{transform:skewX(-14deg) translateX(360%)}}
+/* same refraction rim as .glass panes, capsule-shaped */
+.navcap::before,.dock::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(150deg,rgba(255,255,255,.42),rgba(255,255,255,.05) 26%,transparent 52%,var(--gold-dim) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+  opacity:.75;
+}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:.04em;flex-shrink:0;font-size:14px}
+.monogram{width:26px;height:26px;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-size:12px;font-weight:700;border-radius:8px;background:var(--gold-dim);transition:background .25s,box-shadow .25s}
+.brand:hover .monogram{background:rgba(232,182,76,.3);box-shadow:0 0 14px rgba(232,182,76,.35)}
+.nav-links{display:flex;gap:6px;font-size:12.5px;letter-spacing:.05em}
+.nav-links a{color:var(--muted);padding:7px 13px;border-radius:100px;transition:color .25s,background .25s}
+.nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.07)}
 .status{display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;flex-shrink:0}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 0 0 rgba(91,209,122,.6);animation:pulse 2.4s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(91,209,122,.5)}70%{box-shadow:0 0 0 7px rgba(91,209,122,0)}100%{box-shadow:0 0 0 0 rgba(91,209,122,0)}}
+/* pulse ring is transform/opacity only — compositor-friendly inside the sticky glass nav */
+.dot{position:relative;width:7px;height:7px;border-radius:50%;background:var(--up)}
+.dot::after{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:rgba(91,209,122,.45);
+  animation:ping 2.4s cubic-bezier(0,0,.2,1) infinite;
+}
+@keyframes ping{0%{transform:scale(1);opacity:1}70%,100%{transform:scale(2.6);opacity:0}}
+.progress{
+  position:absolute;left:26px;right:26px;bottom:0;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--gold),var(--gold-2));
+  transform:scaleX(0);transform-origin:left;opacity:.9;
+}
 
-/* ---------- hero ---------- */
-.hero{padding:84px 0 70px}
-.hero-top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:14px;margin-bottom:34px}
+/* =========================================================
+   HERO
+   ========================================================= */
+.hero{padding:78px 0 74px}
+.hero-top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:36px}
+.chip{
+  display:inline-block;padding:8px 15px;border-radius:100px;
+  font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);
+  /* a 12px blur behind an 11px chip over near-black is invisible — skip the GPU cost */
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
 .hero h1{
   font-family:"Fraunces",serif;font-weight:340;font-optical-sizing:auto;
-  font-size:clamp(44px,9.2vw,138px);line-height:.92;letter-spacing:-.022em;
+  font-size:clamp(44px,9.2vw,136px);line-height:.92;letter-spacing:-.022em;
   margin:6px 0 0;
 }
 .hero h1 em{font-style:italic;color:var(--gold);font-weight:400}
-.hero h1 .ln{display:block;overflow:hidden}
-.hero h1 .ln span{display:block;transform:translateY(110%);animation:rise .95s var(--ease) forwards}
+/* .3em pad − .26em margin = same rhythm, but the clip box now clears the italic descender */
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.3em;margin-bottom:-.26em}
+.hero h1 .ln span{display:block;transform:translateY(135%);animation:rise .95s var(--ease) forwards}
 .hero h1 .ln:nth-child(2) span{animation-delay:.09s}
-.hero h1 .ln:nth-child(3) span{animation-delay:.18s}
 @keyframes rise{to{transform:translateY(0)}}
 .hero-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:40px;margin-top:48px;align-items:end}
 .lede{font-size:17px;line-height:1.7;color:#c9c9cd;max-width:46ch;font-weight:300}
 .lede strong{color:var(--ink);font-weight:600}
-.roles{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
-.pill{border:1px solid var(--line-2);border-radius:100px;padding:7px 15px;font-size:12px;letter-spacing:.04em;color:var(--muted);transition:.3s var(--ease)}
-.pill:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px)}
+.roles{margin-top:28px}
+.pill{
+  border-radius:100px;padding:8px 16px;font-size:12px;letter-spacing:.04em;color:var(--muted);
+  transition:color .3s var(--ease),background .3s var(--ease),transform .3s var(--ease);
+}
+.pill:hover{background:var(--gold-dim);color:var(--gold-2);transform:translateY(-1px)}
 
-/* terminal card */
-.term{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px;box-shadow:0 30px 80px -40px rgba(0,0,0,.9)}
-.term-bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);background:var(--surface-2)}
-.term-bar i{width:11px;height:11px;border-radius:50%;display:inline-block;background:#2c2c30}
-.term-bar i:first-child{background:#e26d6d}.term-bar i:nth-child(2){background:#e3b341}.term-bar i:nth-child(3){background:#5bd17a}
+/* terminal — a pane of glass running zsh */
+.term{font-size:13px}
+.term-bar{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid var(--hairline);background:rgba(255,255,255,.03);border-radius:var(--r) var(--r) 0 0}
+.term-bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.term-bar i:first-child{background:#e4737f}.term-bar i:nth-child(2){background:var(--gold)}.term-bar i:nth-child(3){background:var(--up)}
 .term-bar span{margin-left:8px;color:var(--faint);font-size:11.5px;letter-spacing:.05em}
 .term-body{padding:18px 18px 20px;overflow-x:auto}
-.term-body .row{margin-bottom:5px;color:#bfbfc4;white-space:nowrap}
+.term-body .row{margin-bottom:5px;color:#c4c4c9;white-space:nowrap}
 .term-body .p{color:var(--gold)}
 .term-body .k{color:var(--muted)}
 .cur{display:inline-block;width:8px;height:15px;background:var(--gold);vertical-align:-2px;animation:blink 1.1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 
-/* ---------- section frame ---------- */
-section{padding:90px 0;border-top:1px solid var(--line)}
+/* =========================================================
+   SECTION FRAME
+   ========================================================= */
+section{padding:92px 0}
 .sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:48px;flex-wrap:wrap}
-.sec-no{font-size:12px;color:var(--gold);letter-spacing:.2em}
+.sec-no{
+  font-size:12px;color:var(--gold);letter-spacing:.18em;
+  border:1px solid rgba(232,182,76,.35);background:var(--gold-dim);
+  border-radius:9px;padding:5px 10px;
+}
 .sec-title{font-family:"Fraunces",serif;font-weight:360;font-size:clamp(28px,4.4vw,52px);letter-spacing:-.02em;line-height:1}
 .sec-meta{margin-left:auto;font-size:11.5px;color:var(--faint);letter-spacing:.16em;text-transform:uppercase}
 
-/* focus bento */
-.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+/* =========================================================
+   01 · FOCUS — interactive glass bento
+   ========================================================= */
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .card{
-  position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;
-  padding:30px 26px 30px;overflow:hidden;transition:.45s var(--ease);
+  padding:30px 26px;
+  transition:transform .5s var(--ease),border-color .5s var(--ease),box-shadow .5s var(--ease);
 }
-.card::after{content:"";position:absolute;inset:0;background:radial-gradient(400px 200px at var(--mx,50%) var(--my,0%),var(--gold-dim),transparent 70%);opacity:0;transition:opacity .4s}
-.card:hover{border-color:var(--line-2);transform:translateY(-4px)}
+/* pointer-tracked specular light — pure opacity/gradient, GPU-cheap */
+.card::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+  background:
+    radial-gradient(440px circle at var(--mx,50%) var(--my,35%),rgba(255,255,255,.08),transparent 55%),
+    radial-gradient(240px circle at var(--mx,50%) var(--my,35%),rgba(232,182,76,.10),transparent 62%);
+  transition:opacity .45s;
+}
+.card:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 34px 90px -40px rgba(0,0,0,.9)}
 .card:hover::after{opacity:1}
 .card .idx{font-size:12px;color:var(--gold);letter-spacing:.2em}
 .card h3{font-family:"Fraunces",serif;font-weight:420;font-size:25px;margin:18px 0 12px;letter-spacing:-.01em}
 .card p{color:var(--muted);font-size:13.5px;line-height:1.7;font-weight:300}
 .card .tags{margin-top:20px;display:flex;flex-wrap:wrap;gap:7px}
-.card .tags b{font-weight:500;font-size:11px;color:#b9b9bd;border:1px solid var(--line);border-radius:5px;padding:4px 9px;letter-spacing:.03em}
-.card .meter{margin-top:22px;height:3px;background:var(--surface-2);border-radius:3px;overflow:hidden}
-.card .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-2));width:0;transition:width 1.3s var(--ease) .2s}
+.card .tags b{
+  font-weight:500;font-size:11px;color:#c2c2c7;letter-spacing:.03em;
+  background:rgba(255,255,255,.05);border:1px solid var(--hairline);border-radius:7px;padding:4px 9px;
+}
+.card .meter{margin-top:22px;height:3px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
+.card .meter i{
+  display:block;height:100%;width:0;border-radius:3px;
+  background:linear-gradient(90deg,var(--gold),var(--gold-2));
+  box-shadow:0 0 12px rgba(232,182,76,.55);
+  transition:width 1.3s var(--ease) .2s;
+}
 .card.in .meter i{width:var(--w)}
 
-/* about split */
+/* =========================================================
+   02 · ABOUT — portrait behind glass
+   ========================================================= */
 .about{display:grid;grid-template-columns:.82fr 1.18fr;gap:56px;align-items:start}
-.about-body .quote{margin-bottom:30px}
-
-/* portrait */
 .portrait{position:relative}
+/* frame is glass-LOOK without backdrop-filter: the opaque photo covers ~96%
+   of the box, so blurring behind it would be pure wasted GPU work */
 .portrait .frame{
-  position:relative;aspect-ratio:4/5;border:1px solid var(--line-2);border-radius:14px;overflow:hidden;
-  background:var(--surface);box-shadow:0 40px 90px -50px rgba(0,0,0,.9);
+  position:relative;padding:10px;border-radius:26px;
+  background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.025) 40%,rgba(255,255,255,.05));
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 -1px 0 rgba(255,255,255,.03),
+    0 26px 70px -36px rgba(0,0,0,.85);
 }
+.portrait .frame::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(150deg,rgba(255,255,255,.42),rgba(255,255,255,.05) 26%,transparent 52%,var(--gold-dim) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+  opacity:.75;
+}
+.portrait .frame-in{position:relative;aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:rgba(0,0,0,.4)}
 .portrait img{
   width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block;
   filter:grayscale(1) contrast(1.05) brightness(.92);
   transition:filter .6s var(--ease),transform .9s var(--ease);
 }
-.portrait .frame::before{
+.portrait .frame-in::after{
   content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
-  background:linear-gradient(160deg,rgba(227,179,65,.16),transparent 42%),
-             linear-gradient(0deg,rgba(10,10,11,.55),transparent 46%);
-  mix-blend-mode:multiply;transition:opacity .6s var(--ease);
-}
-.portrait .frame::after{
-  content:"";position:absolute;inset:11px;z-index:3;pointer-events:none;border:1px solid transparent;
-  background:
-    linear-gradient(var(--gold),var(--gold)) left top,linear-gradient(var(--gold),var(--gold)) left top,
-    linear-gradient(var(--gold),var(--gold)) right top,linear-gradient(var(--gold),var(--gold)) right top,
-    linear-gradient(var(--gold),var(--gold)) left bottom,linear-gradient(var(--gold),var(--gold)) left bottom,
-    linear-gradient(var(--gold),var(--gold)) right bottom,linear-gradient(var(--gold),var(--gold)) right bottom;
-  background-repeat:no-repeat;
-  background-size:14px 1px,1px 14px,14px 1px,1px 14px,14px 1px,1px 14px,14px 1px,1px 14px;
-  opacity:.7;transition:inset .6s var(--ease),opacity .6s var(--ease);
+  background:linear-gradient(160deg,rgba(232,182,76,.14),transparent 42%),
+             linear-gradient(0deg,rgba(5,5,7,.5),transparent 46%);
+  transition:opacity .6s var(--ease);
 }
 .portrait .scan{
-  position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.5;
+  position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.45;
   background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.16) 3px 4px);
 }
 .portrait:hover img{filter:grayscale(0) contrast(1.02) brightness(1);transform:scale(1.035)}
-.portrait:hover .frame::before{opacity:.45}
-.portrait:hover .frame::after{inset:7px;opacity:1}
+.portrait:hover .frame-in::after{opacity:.4}
 .portrait figcaption{
   display:flex;justify-content:space-between;align-items:center;
-  margin-top:12px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);
+  margin-top:14px;padding:0 6px;
+  font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);
 }
-.portrait figcaption .gold{color:var(--gold)}
-
-.quote{font-family:"Fraunces",serif;font-weight:330;font-size:clamp(26px,3.6vw,40px);line-height:1.22;letter-spacing:-.018em}
+.quote{font-family:"Fraunces",serif;font-weight:330;font-size:clamp(26px,3.6vw,40px);line-height:1.22;letter-spacing:-.018em;margin-bottom:30px}
 .quote em{font-style:italic;color:var(--gold)}
 .quote .src{display:block;font-family:"JetBrains Mono";font-size:11.5px;letter-spacing:.18em;color:var(--faint);margin-top:24px;text-transform:uppercase}
 .about-body p{color:#bcbcc1;font-weight:300;margin-bottom:18px;font-size:14.5px;line-height:1.75}
 .about-body p strong{color:var(--ink);font-weight:600}
-.traits{margin-top:26px;border-top:1px solid var(--line)}
-.traits .t{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:13px}
-.traits .t b{color:var(--muted);font-weight:500;letter-spacing:.04em}
-.traits .t span{color:var(--ink);text-align:right}
 
-/* dna stack */
-.dna{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.dna-col h4{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+/* =========================================================
+   03 · DNA — one shared pane, four columns
+   (single backdrop surface instead of four = cheap)
+   ========================================================= */
+.dna{display:grid;grid-template-columns:repeat(4,1fr)}
+.dna-col{padding:28px 28px 26px}
+.dna-col + .dna-col{border-left:1px solid var(--hairline)}
+.dna-col h3{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--hairline);font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700}
 .dna-col ul{list-style:none}
 .dna-col li{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13.5px;color:#c2c2c7}
 .dna-col li::before{content:"›";color:var(--gold);font-weight:700}
 .dna-col li small{margin-left:auto;color:var(--faint);font-size:11px;letter-spacing:.05em}
 
-/* roles timeline */
-.roles-list{border-top:1px solid var(--line)}
-.role{display:grid;grid-template-columns:90px 1fr auto;gap:24px;align-items:center;padding:26px 8px;border-bottom:1px solid var(--line);transition:.35s var(--ease);cursor:default}
-.role:hover{background:var(--surface);padding-left:22px;padding-right:14px}
+/* =========================================================
+   04 · ROLES — one shared pane, divided rows
+   ========================================================= */
+.roles-list{overflow:hidden}
+.role{
+  display:grid;grid-template-columns:90px 1fr auto;gap:24px;align-items:center;
+  padding:26px 28px;cursor:default;
+  transition:background .35s var(--ease);
+}
+.role + .role{border-top:1px solid var(--hairline)}
+.role:hover{background:rgba(255,255,255,.045)}
 .role .yr{font-size:12px;color:var(--gold);letter-spacing:.08em}
 .role h3{font-family:"Fraunces",serif;font-weight:420;font-size:21px;letter-spacing:-.01em}
 .role p{color:var(--muted);font-size:13px;font-weight:300;margin-top:4px}
 .role .tag{font-size:11px;color:var(--faint);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
 
-/* contact */
+/* =========================================================
+   05 · CONTACT — prominent gold glass
+   ========================================================= */
 .contact{text-align:center;padding:120px 0 110px}
 .contact .big{font-family:"Fraunces",serif;font-weight:330;font-size:clamp(34px,7vw,86px);line-height:1.02;letter-spacing:-.02em}
-.contact .big em{font-style:italic;color:var(--gold)}
+.contact .big em{font-style:italic;color:var(--gold);text-shadow:0 0 70px rgba(232,182,76,.4)}
 .contact .sub{color:var(--muted);max-width:52ch;margin:26px auto 0;font-weight:300;font-size:14.5px}
-.cta{display:inline-flex;align-items:center;gap:12px;margin-top:44px;border:1px solid var(--gold);color:var(--gold);padding:15px 30px;border-radius:100px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;transition:.4s var(--ease)}
-.cta:hover{background:var(--gold);color:#0a0a0b;transform:translateY(-3px);box-shadow:0 20px 50px -20px rgba(227,179,65,.5)}
-.links{display:flex;gap:26px;justify-content:center;margin-top:40px;flex-wrap:wrap;font-size:12.5px;letter-spacing:.06em}
-.links a{color:var(--muted);border-bottom:1px solid transparent;padding-bottom:3px;transition:.3s}
-.links a:hover{color:var(--gold);border-color:var(--gold)}
-
-/* footer */
-footer{border-top:1px solid var(--line);padding:30px 0}
-.foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--faint);letter-spacing:.06em}
-
-/* reveal */
-.rv{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
-.rv.in{opacity:1;transform:none}
+.cta{
+  display:inline-flex;align-items:center;gap:12px;margin-top:44px;
+  padding:16px 32px;border-radius:100px;
+  font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-2);
+  background:linear-gradient(135deg,rgba(232,182,76,.22),rgba(232,182,76,.08));
+  border:1px solid rgba(232,182,76,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 20px 55px -22px rgba(232,182,76,.4);
+  transition:transform .4s var(--ease),background .4s var(--ease),box-shadow .4s var(--ease);
+}
+.cta:hover{
+  background:linear-gradient(135deg,rgba(232,182,76,.34),rgba(232,182,76,.14));
+  transform:translateY(-3px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 26px 70px -24px rgba(232,182,76,.55);
+}
+.cta:active{transform:translateY(-1px) scale(.98)}
+.links{display:flex;width:fit-content;margin:44px auto 0;justify-content:center}
+.links a{
+  color:var(--muted);font-size:12.5px;letter-spacing:.06em;
+  padding:9px 18px;border-radius:100px;
+  transition:color .3s,background .3s;
+}
+.links a:hover{color:var(--gold-2);background:var(--gold-dim)}
 
 /* =========================================================
-   RESPONSIVE LAYER
+   FOOTER + MOBILE DOCK
+   ========================================================= */
+footer{border-top:1px solid var(--hairline);padding:30px 0}
+.foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--faint);letter-spacing:.06em}
+
+.dock{
+  position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;
+  transform:translateX(-50%);
+  display:none;gap:2px;padding:6px;border-radius:100px;
+  background:linear-gradient(135deg,rgba(22,22,28,.66),rgba(14,14,18,.52));
+  border:1px solid rgba(255,255,255,.11);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 50px -18px rgba(0,0,0,.9);
+}
+.dock a{
+  padding:9px 13px;border-radius:100px;font-size:11.5px;letter-spacing:.05em;color:var(--muted);
+  transition:color .25s,background .25s;
+}
+.dock a:hover,.dock a:active{color:var(--ink);background:rgba(255,255,255,.09)}
+
+/* =========================================================
+   REVEAL
+   Hidden state is opt-in via the .js class set in <head> —
+   without JS (or without IntersectionObserver) everything
+   renders visible. .rv-t moves only transform so panes with
+   backdrop-filter never sit under an animating opacity
+   (opacity<1 on an ancestor would void their blur).
+   ========================================================= */
+.rv{transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.rv-t{transition:transform .8s var(--ease)}
+html.js .rv:not(.in){opacity:0;transform:translateY(26px)}
+html.js .rv-t:not(.in){transform:translateY(26px)}
+html:not(.js) .card .meter i{width:var(--w)}
+/* keep card hover feel: reveal owns transform, hover owns border/shadow */
+.card.rv-t{transition:transform .6s var(--ease),border-color .5s var(--ease),box-shadow .5s var(--ease)}
+
+/* =========================================================
+   RESPONSIVE
    ========================================================= */
 @media(max-width:1024px){
   section{padding:74px 0}
   .hero-grid{gap:30px}
   .about{gap:44px}
+  .bento{grid-template-columns:1fr 1fr}
+  .card:nth-child(3){grid-column:1/-1}
+}
+/* capsule can't fit brand+links+status in this band — drop the status pill only here */
+@media(min-width:761px) and (max-width:880px){
+  .status{display:none}
 }
 @media(max-width:900px){
   .hero-grid{grid-template-columns:1fr;gap:34px;align-items:start}
   .term{max-width:520px}
   .about{grid-template-columns:1fr;gap:36px}
   .portrait{max-width:400px}
-  .dna{grid-template-columns:repeat(2,1fr);gap:22px}
+  .dna{grid-template-columns:1fr 1fr}
+  .dna-col + .dna-col{border-left:0}
+  .dna-col:nth-child(even){border-left:1px solid var(--hairline)}
+  .dna-col:nth-child(n+3){border-top:1px solid var(--hairline)}
 }
-@media(max-width:860px){
+@media(max-width:640px){
   .bento{grid-template-columns:1fr}
+  .card:nth-child(3){grid-column:auto}
 }
-@media(max-width:720px){
-  .nav{flex-wrap:wrap;height:auto;padding-top:11px;padding-bottom:11px;gap:10px}
-  .status{display:none}
-  .nav-links{order:3;width:100%;justify-content:space-between;gap:0;font-size:11.5px;border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:760px){
+  :root{--blur:14px}
+  .nav-links{display:none}
+  .dock{display:flex}
+  body{padding-bottom:74px}
   .hero{padding:56px 0 52px}
   .hero-top{margin-bottom:24px}
-  .role{grid-template-columns:1fr;gap:8px;padding:22px 6px}
+  .role{grid-template-columns:1fr;gap:8px;padding:22px 20px}
   .role .tag{order:-1}
-  .role:hover{padding-left:14px;padding-right:10px}
 }
 @media(max-width:600px){
   .wrap{padding:0 18px}
   section{padding:56px 0}
+  .topbar{top:8px;padding:8px 12px 0}
+  .navcap{padding:9px 16px}
   .sec-head{margin-bottom:30px;gap:10px}
   .sec-meta{margin-left:0;flex-basis:100%}
-  .hero-top .mono-label:last-child{display:none}
   .lede{font-size:15.5px}
-  .dna{grid-template-columns:1fr;gap:8px}
-  .dna-col{padding:14px 0;border-bottom:1px solid var(--line)}
+  .dna{grid-template-columns:1fr}
+  .dna-col:nth-child(even){border-left:0}
+  .dna-col:nth-child(n+2){border-top:1px solid var(--hairline)}
   .contact{padding:80px 0 76px}
   .foot{flex-direction:column;align-items:flex-start;gap:7px}
 }
-@media(max-width:400px){
-  .nav-links{font-size:10.5px}
+@media(max-width:460px){
+  .status{display:none}
   .ticker{font-size:10.5px}
+  .glass-group{border-radius:22px}
+}
+@media(max-width:414px){
+  .chip{font-size:10px;letter-spacing:.1em;padding:7px 12px}
+}
+@media(max-width:380px){
+  .dock a{padding:8px 9px;font-size:10.5px}
+  .chip{border-radius:16px}
+}
+/* short landscape phones: give the reading window back */
+@media(max-height:430px){
+  .dock{display:none}
+  body{padding-bottom:0}
 }
 
+/* =========================================================
+   DEGRADE GRACEFULLY
+   ========================================================= */
+/* No backdrop-filter → solid panes, identical layout */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass,.glass-flat,.glass-group,.navcap,.dock,.portrait .frame{background:#101014}
+  .cta{background:rgba(232,182,76,.16)}
+}
+@media(prefers-reduced-transparency:reduce){
+  .glass,.glass-flat,.glass-group,.navcap,.dock,.portrait .frame{
+    -webkit-backdrop-filter:none;backdrop-filter:none;background:#101014;
+  }
+  .cta{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(232,182,76,.16)}
+  .aurora{display:none}
+}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *{animation:none!important;transition:none!important}
-  .rv{opacity:1;transform:none}
+  html.js .rv:not(.in),html.js .rv-t:not(.in),.rv,.rv-t{opacity:1;transform:none}
   .hero h1 .ln span{transform:none}
   .ticker-track{animation:none}
+  .tk-pause{display:none}
+  .navcap::after{display:none}
+  .card .meter i{width:var(--w)}
 }

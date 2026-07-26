@@ -1,0 +1,5 @@
+# Raw camera source — 6.4MB, not referenced by the site
+DSCF2302.JPEG
+# Local tooling — never serve publicly
+.claude/
+.gitignore

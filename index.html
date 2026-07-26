@@ -5,21 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Yohanes Widi Prasetyanto — AI · Web3 · Quant</title>
 <meta name="description" content="Yohanes Widi Prasetyanto — AI Practitioner, Web3 Explorer, and Quantitative Speculator. Data is the ultimate gold." />
+<meta name="theme-color" content="#050507" />
+<meta property="og:title" content="Yohanes Widi Prasetyanto — AI · Web3 · Quant" />
+<meta property="og:description" content="AI practitioner, Web3 explorer, quantitative speculator. Data is the ultimate gold." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://personal-branding-iota-sandy.vercel.app/" />
+<meta property="og:image" content="https://personal-branding-iota-sandy.vercel.app/yohanes.jpg" />
+<meta property="og:image:width" content="1000" />
+<meta property="og:image:height" content="1500" />
+<meta name="twitter:card" content="summary_large_image" />
+<script>if('IntersectionObserver' in window)document.documentElement.classList.add('js')</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050507'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='12.5' fill='none' stroke='%23e8b64c' stroke-width='3'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='26' font-weight='700' fill='%23e8b64c' text-anchor='middle'%3EYW%3C/text%3E%3C/svg%3E" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..600&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..650;1,9..144,300..650&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-<div class="grid-bg"></div>
 
-<div class="ticker" aria-hidden="true">
-  <div class="ticker-track" id="tkr"></div>
+<!-- ambient stage : aurora light the glass refracts -->
+<div class="stage" aria-hidden="true">
+  <div class="aurora au-1"></div>
+  <div class="aurora au-2"></div>
+  <div class="aurora au-3"></div>
+  <div class="grid-bg"></div>
 </div>
 
-<header>
-  <nav class="wrap nav">
-    <div class="brand"><span class="monogram">YW</span>yohanes.log</div>
+<!-- market ticker : hairline glass strip, scrolls away -->
+<div class="ticker glass-flat">
+  <div class="ticker-track" id="tkr" aria-hidden="true"></div>
+  <button class="tk-pause" id="tkp" aria-pressed="false" aria-label="Pause ticker">⏸</button>
+</div>
+
+<!-- floating glass capsule nav -->
+<header class="topbar">
+  <nav class="navcap" aria-label="Primary">
+    <a class="brand" href="#top"><span class="monogram">YW</span>yohanes.log</a>
     <div class="nav-links">
       <a href="#focus">/focus</a>
       <a href="#about">/about</a>
@@ -28,15 +51,17 @@
       <a href="#contact">/contact</a>
     </div>
     <div class="status"><span class="dot"></span> Available — Selective</div>
+    <span class="progress" id="prg"></span>
   </nav>
 </header>
 
-<main>
-  <section class="hero" style="border-top:none">
+<main id="top">
+  <!-- ======================= hero ======================= -->
+  <section class="hero">
     <div class="wrap">
       <div class="hero-top">
-        <span class="mono-label">// Informatics Eng. · UKSW · Batch 2024</span>
-        <span class="mono-label">N 7°19′ · Salatiga, ID</span>
+        <span class="chip glass-flat">// Informatics Eng. · UKSW · Batch 2024</span>
+        <span class="chip glass-flat">N 7°19′ · Salatiga, ID</span>
       </div>
       <h1>
         <span class="ln"><span>Yohanes Widi</span></span>
@@ -51,7 +76,7 @@
             quant translating market noise into signal. I build logic that is
             <strong>complex yet intelligible</strong>.
           </p>
-          <div class="roles">
+          <div class="roles glass-group">
             <span class="pill">Deep Learning</span>
             <span class="pill">Blockchain / Web3</span>
             <span class="pill">Quant Trading</span>
@@ -59,9 +84,9 @@
           </div>
         </div>
 
-        <div class="term" aria-hidden="true">
+        <div class="term glass" aria-hidden="true">
           <div class="term-bar"><i></i><i></i><i></i><span>~/yohanes — zsh</span></div>
-          <div class="term-body">
+          <div class="term-body" tabindex="-1">
             <div class="row"><span class="p">›</span> whoami --verbose</div>
             <div class="row"><span class="k">role</span>  = AI · Web3 · Quant</div>
             <div class="row"><span class="k">stack</span> = PyTorch / Solidity / Rust</div>
@@ -74,6 +99,7 @@
     </div>
   </section>
 
+  <!-- ======================= 01 focus ======================= -->
   <section id="focus">
     <div class="wrap">
       <div class="sec-head rv">
@@ -82,31 +108,32 @@
         <span class="sec-meta">Three vectors · one thesis</span>
       </div>
       <div class="bento">
-        <article class="card rv" style="--w:84%">
+        <article class="card glass rv-t" style="--w:84%">
           <div class="idx">01</div>
           <h3>Experimental Deep Learning</h3>
           <p>Primary discipline. Building and breaking models in PyTorch for its flexibility — favoring local training on Apple Silicon and lightweight LLMs tuned for the M1 Pro.</p>
           <div class="tags"><b>PyTorch</b><b>Python</b><b>Colab</b><b>Local LLM</b><b>RL</b></div>
-          <div class="meter"><i></i></div>
+          <div class="meter" aria-hidden="true"><i></i></div>
         </article>
-        <article class="card rv" style="--w:62%">
+        <article class="card glass rv-t" style="--w:62%">
           <div class="idx">02</div>
           <h3>Blockchain &amp; Web3</h3>
           <p>Advanced beginner scaling fast. Writing smart contracts in Solidity on Hardhat, exploring Rust, and deploying through MetaMask toward production-grade on-chain systems.</p>
           <div class="tags"><b>Solidity</b><b>Hardhat</b><b>Rust</b><b>MetaMask</b></div>
-          <div class="meter"><i></i></div>
+          <div class="meter" aria-hidden="true"><i></i></div>
         </article>
-        <article class="card rv" style="--w:71%">
+        <article class="card glass rv-t" style="--w:71%">
           <div class="idx">03</div>
           <h3>Quantitative Speculation</h3>
           <p>High-volatility assets read through indicator patterns. Transitioning from pure speculation toward data-science-driven technical &amp; fundamental analysis.</p>
           <div class="tags"><b>Crypto</b><b>Equities</b><b>Indicators</b><b>Signal</b></div>
-          <div class="meter"><i></i></div>
+          <div class="meter" aria-hidden="true"><i></i></div>
         </article>
       </div>
     </div>
   </section>
 
+  <!-- ======================= 02 about ======================= -->
   <section id="about">
     <div class="wrap">
       <div class="sec-head rv">
@@ -115,10 +142,16 @@
         <span class="sec-meta">Persona · philosophy</span>
       </div>
       <div class="about">
-        <figure class="portrait rv">
+        <figure class="portrait rv-t">
           <div class="frame">
-            <img src="yohanes.jpg" alt="Yohanes Widi Prasetyanto" width="1000" height="1500" loading="lazy" decoding="async" />
-            <span class="scan"></span>
+            <div class="frame-in">
+              <picture>
+                <source type="image/avif" srcset="yohanes.avif" />
+                <source type="image/webp" srcset="yohanes.webp" />
+                <img src="yohanes.jpg" alt="Yohanes Widi Prasetyanto" width="1000" height="1500" loading="lazy" decoding="async" />
+              </picture>
+              <span class="scan"></span>
+            </div>
           </div>
           <figcaption><span>// yohanes_widi.jpg</span><span class="gold">● rec</span></figcaption>
         </figure>
@@ -134,6 +167,7 @@
     </div>
   </section>
 
+  <!-- ======================= 03 dna ======================= -->
   <section id="dna">
     <div class="wrap">
       <div class="sec-head rv">
@@ -141,9 +175,9 @@
         <h2 class="sec-title">Technical DNA</h2>
         <span class="sec-meta">Ecosystem · 100% Python-centric</span>
       </div>
-      <div class="dna">
-        <div class="dna-col rv">
-          <h4>AI / ML</h4>
+      <div class="dna glass rv-t">
+        <div class="dna-col">
+          <h3>AI / ML</h3>
           <ul>
             <li>PyTorch <small>core</small></li>
             <li>Python <small>native</small></li>
@@ -152,8 +186,8 @@
             <li>Local LLMs <small>M1</small></li>
           </ul>
         </div>
-        <div class="dna-col rv">
-          <h4>Web3</h4>
+        <div class="dna-col">
+          <h3>Web3</h3>
           <ul>
             <li>Solidity <small>contracts</small></li>
             <li>Hardhat <small>framework</small></li>
@@ -161,8 +195,8 @@
             <li>MetaMask <small>deploy</small></li>
           </ul>
         </div>
-        <div class="dna-col rv">
-          <h4>Environment</h4>
+        <div class="dna-col">
+          <h3>Environment</h3>
           <ul>
             <li>Google Colab <small>heavy</small></li>
             <li>VS Code <small>daily</small></li>
@@ -170,8 +204,8 @@
             <li>MacBook M1 Pro <small>16GB</small></li>
           </ul>
         </div>
-        <div class="dna-col rv">
-          <h4>Markets</h4>
+        <div class="dna-col">
+          <h3>Markets</h3>
           <ul>
             <li>Crypto Assets <small>active</small></li>
             <li>Penny Equities <small>vol</small></li>
@@ -183,6 +217,7 @@
     </div>
   </section>
 
+  <!-- ======================= 04 roles ======================= -->
   <section id="roles">
     <div class="wrap">
       <div class="sec-head rv">
@@ -190,23 +225,23 @@
         <h2 class="sec-title">Roles in play</h2>
         <span class="sec-meta">Academic · organizational</span>
       </div>
-      <div class="roles-list">
-        <div class="role rv">
+      <div class="roles-list glass rv-t">
+        <div class="role">
           <span class="yr">2024 →</span>
           <div><h3>Teaching Assistant (Asdos)</h3><p>Hands-on, real-case instruction focused on logical structuring and student reasoning.</p></div>
           <span class="tag">Pedagogy</span>
         </div>
-        <div class="role rv">
+        <div class="role">
           <span class="yr">2024 →</span>
           <div><h3>Operation Crew</h3><p>Selective leadership under high-stakes timelines with disciplined, efficient execution.</p></div>
           <span class="tag">Leadership</span>
         </div>
-        <div class="role rv">
+        <div class="role">
           <span class="yr">Active</span>
           <div><h3>Competitive Event Competitor</h3><p>Performance mode: strict self-discipline, hyper-efficient time management, results first.</p></div>
           <span class="tag">Competition</span>
         </div>
-        <div class="role rv">
+        <div class="role">
           <span class="yr">Ongoing</span>
           <div><h3>Informatics Engineering · UKSW</h3><p>Batch 2024, Semester 4 — building the technical foundation for an AI-defined future.</p></div>
           <span class="tag">Academic</span>
@@ -215,14 +250,15 @@
     </div>
   </section>
 
+  <!-- ======================= 05 contact ======================= -->
   <section id="contact" class="contact">
     <div class="wrap">
-      <div class="rv">
+      <div class="rv-t">
         <span class="mono-label">// 05 — Open the channel</span>
-        <p class="big">Let's build something<br>that <em>commands data.</em></p>
+        <h2 class="big">Let's build something<br>that <em>commands data.</em></h2>
         <p class="sub">I keep a tight circle, but I'm always open to people building toward a higher vision. Bring the signal — skip the noise.</p>
         <a class="cta" href="mailto:yohaneswidip@gmail.com">Initiate contact →</a>
-        <div class="links">
+        <div class="links glass-group">
           <a href="mailto:yohaneswidip@gmail.com">email</a>
           <a href="https://github.com/yhnzzzwp" target="_blank" rel="noopener">github</a>
           <a href="https://www.linkedin.com/in/yohaneswidip468/" target="_blank" rel="noopener">linkedin</a>
@@ -236,10 +272,19 @@
 <footer>
   <div class="wrap foot">
     <span>© 2026 Yohanes Widi Prasetyanto</span>
-    <span>Crafted in dark mode · M1 Pro · no frameworks</span>
+    <span>Liquid glass · M1 Pro · no frameworks</span>
     <span class="gold">data &gt; everything</span>
   </div>
 </footer>
+
+<!-- mobile floating glass dock -->
+<nav class="dock" aria-label="Sections">
+  <a href="#focus">focus</a>
+  <a href="#about">about</a>
+  <a href="#dna">stack</a>
+  <a href="#roles">roles</a>
+  <a href="#contact">contact</a>
+</nav>
 
 <script src="main.js" defer></script>
 </body>
