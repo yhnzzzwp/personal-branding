@@ -2,3 +2,5 @@
 DSCF2302.JPEG
 .claude/
 .DS_Store
+.vercel
+.env*
