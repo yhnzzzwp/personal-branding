@@ -3,3 +3,7 @@ DSCF2302.JPEG
 # Local tooling — never serve publicly
 .claude/
 .gitignore
+
+# Publish optimized portfolio images only
+Achivment/
+generated_images/
