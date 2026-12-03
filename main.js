@@ -65,3 +65,31 @@
   });
   refresh();
 })();
+
+(() => {
+  const preview = document.querySelector('.preview');
+  if (!preview || typeof preview.showModal !== 'function') return;
+
+  const title = preview.querySelector('#preview-title');
+  const image = preview.querySelector('.preview-image');
+  const close = preview.querySelector('.close-preview');
+
+  for (const link of document.querySelectorAll('.cover-link')) {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      title.textContent = link.closest('.project').querySelector('h3').textContent;
+      image.src = link.href;
+      image.alt = link.querySelector('img').alt;
+      preview.showModal();
+      close.focus();
+    });
+  }
+  close.addEventListener('click', () => preview.close());
+  preview.addEventListener('click', event => {
+    if (event.target !== preview) return;
+    const box = preview.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) preview.close();
+  });
+})();

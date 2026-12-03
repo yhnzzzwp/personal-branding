@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Yohanes Widi Prasetyanto — Data Science &amp; AI</title>
 <meta name="description" content="Data science, computer vision, and agentic AI projects by Yohanes Widi Prasetyanto, an informatics student at UKSW." />
-<meta name="theme-color" content="#050507" />
+<meta name="theme-color" content="#100f0e" />
 <meta property="og:title" content="Yohanes Widi Prasetyanto — Data Science &amp; AI" />
 <meta property="og:description" content="Selected projects in data science, AI and Web3, competition achievements, and contact details." />
 <meta property="og:type" content="website" />
@@ -40,15 +40,15 @@
     <section class="hero" id="profile" aria-labelledby="name">
       <div class="hero-text">
         <p class="eyebrow">Data Science &amp; AI</p>
-        <h1 id="name">Yohanes Widi<br><em>Prasetyanto</em></h1>
-        <p class="intro">I study informatics at UKSW and work as a teaching assistant. My projects use machine learning to read company reports, detect objects on dark roads, and turn research into working applications.</p>
-        <a class="primary-link" href="#projects">Explore projects <span aria-hidden="true">↓</span></a>
+        <h1 id="name">Yohanes Widi<br>Prasetyanto</h1>
+        <p class="intro">I’m an informatics student and teaching assistant at UKSW. I build models that read company reports and detect road users after dark.</p>
+        <div class="hero-actions"><a class="primary-link" href="#projects">Explore projects <span aria-hidden="true">↓</span></a><a class="secondary-link" href="#contact">Get in touch</a></div>
       </div>
-      <picture class="portrait">
+      <div class="portrait"><picture>
         <source srcset="yohanes.avif" type="image/avif">
         <source srcset="yohanes.webp" type="image/webp">
         <img src="yohanes.jpg" width="1000" height="1500" fetchpriority="high" alt="Yohanes Widi Prasetyanto">
-      </picture>
+      </picture><span class="viewfinder" aria-hidden="true"></span></div>
     </section>
 
     <section id="achievements" aria-labelledby="ach-title">
@@ -106,10 +106,13 @@
     </section>
 
     <section id="projects" aria-labelledby="projects-title">
-      <div class="section-head"><h2 id="projects-title">Selected <em>projects</em></h2></div>
+      <div class="section-head"><h2 id="projects-title">Selected projects</h2></div>
       <div class="project-grid">
-      <article class="project">
-        <img class="cover" src="assets/projects/signalgate.webp" alt="SignalGate dashboard with evidence grouped by company" loading="lazy" decoding="async">
+      <article class="project project-featured">
+        <a class="cover-link" href="assets/projects/signalgate.webp" aria-label="Enlarge SignalGate preview">
+          <img class="cover" src="assets/projects/signalgate.webp" alt="SignalGate dashboard with evidence grouped by company" loading="lazy" decoding="async">
+          <span class="enlarge" aria-hidden="true">⛶</span>
+        </a>
         <div class="project-info">
           <h3>SignalGate</h3>
           <p>An AI-assisted research tool for Indonesian equities. It reads company reports and flags corporate actions for review.</p>
@@ -117,7 +120,10 @@
         </div>
       </article>
       <article class="project">
-        <img class="cover" src="assets/projects/health-record.webp" alt="Concept illustration of translucent medical record cards" loading="lazy" decoding="async">
+        <a class="cover-link" href="assets/projects/health-record.webp" aria-label="Enlarge Personal Health Record preview">
+          <img class="cover" src="assets/projects/health-record.webp" alt="Concept illustration of translucent medical record cards" loading="lazy" decoding="async">
+          <span class="enlarge" aria-hidden="true">⛶</span>
+        </a>
         <div class="project-info">
           <h3>Personal Health Record</h3>
           <p>A Web3 project exploring how personal health records can be managed on a blockchain.</p>
@@ -125,7 +131,10 @@
         </div>
       </article>
       <article class="project">
-        <img class="cover" src="assets/projects/apertio.webp" alt="Overview of APERTIO, a map-based civic transparency project" loading="lazy" decoding="async">
+        <a class="cover-link" href="assets/projects/apertio.webp" aria-label="Enlarge APERTIO preview">
+          <img class="cover" src="assets/projects/apertio.webp" alt="Overview of APERTIO, a map-based civic transparency project" loading="lazy" decoding="async">
+          <span class="enlarge" aria-hidden="true">⛶</span>
+        </a>
         <div class="project-info">
           <h3>APERTIO</h3>
           <p>An interactive map of public works in Salatiga. Residents can explore local projects and follow their progress.</p>
@@ -133,7 +142,10 @@
         </div>
       </article>
       <article class="project">
-        <img class="cover" src="assets/projects/redline.webp" alt="The Redline Komputer customer portal" loading="lazy" decoding="async">
+        <a class="cover-link" href="assets/projects/redline.webp" aria-label="Enlarge Redline preview">
+          <img class="cover" src="assets/projects/redline.webp" alt="The Redline Komputer customer portal" loading="lazy" decoding="async">
+          <span class="enlarge" aria-hidden="true">⛶</span>
+        </a>
         <div class="project-info">
           <h3>Redline</h3>
           <p>A customer portal for Redline Komputer Salatiga with a hardware catalog, repair tracking, and device lookup.</p>
@@ -142,15 +154,21 @@
         </div>
       </article>
       <article class="project">
-        <img class="cover" src="assets/projects/photobooth.webp" alt="REA Photobooth session selection screen" loading="lazy" decoding="async">
+        <a class="cover-link" href="assets/projects/photobooth.webp" aria-label="Enlarge REA Photobooth preview">
+          <img class="cover" src="assets/projects/photobooth.webp" alt="REA Photobooth session selection screen" loading="lazy" decoding="async">
+          <span class="enlarge" aria-hidden="true">⛶</span>
+        </a>
         <div class="project-info">
           <h3>REA Photobooth</h3>
           <p>A reverse-engineering project built with an agentic AI workflow. Take photos, style a strip, and export it as a PNG.</p>
           <ul class="tags" aria-label="REA Photobooth tags"><li>Agentic AI</li><li>Reverse engineering</li><li>JavaScript</li><li>MediaPipe</li></ul>
         </div>
       </article>
-      <article class="project">
-        <img class="cover" src="assets/projects/urban.webp" alt="The Urban Night object detection interface" loading="lazy" decoding="async">
+      <article class="project project-featured">
+        <a class="cover-link" href="assets/projects/urban.webp" aria-label="Enlarge Urban Night preview">
+          <img class="cover" src="assets/projects/urban.webp" alt="The Urban Night object detection interface" loading="lazy" decoding="async">
+          <span class="enlarge" aria-hidden="true">⛶</span>
+        </a>
         <div class="project-info">
           <h3>Urban Night</h3>
           <p>Nighttime road object detection. I contributed the detection API, connected it to the interface, and added the training notebook.</p>
@@ -161,10 +179,10 @@
     </section>
 
     <section id="focus" aria-labelledby="focus-title">
-      <div class="section-head"><h2 id="focus-title">Skills &amp; <em>focus</em></h2></div>
+      <div class="section-head"><h2 id="focus-title">Skills &amp; focus</h2></div>
       <div class="focus-layout">
         <article class="focus-primary">
-          <p class="eyebrow">Primary focus</p>
+
           <h3>Data Science</h3>
           <p>I explore datasets, train models, and evaluate how they perform on new examples. My deep learning work focuses on computer vision, including object detection in low light.</p>
           <ul class="tags"><li>Deep learning</li><li>Machine learning</li><li>PyTorch</li><li>YOLO</li></ul>
@@ -179,7 +197,7 @@
 
     <section id="contact" aria-labelledby="contact-title">
       <div class="contact-inner">
-        <div><h2 id="contact-title">Get in <em>touch</em></h2>
+        <div><h2 id="contact-title">Get in touch</h2>
           <a class="email" href="mailto:yohaneswidip@gmail.com">yohaneswidip@gmail.com <span aria-hidden="true">↗</span></a>
         </div>
         <div class="socials" aria-label="Social profiles">
@@ -191,6 +209,10 @@
     </section>
   </main>
   <footer class="wrap">© 2026 Yohanes Widi Prasetyanto</footer>
+  <dialog class="preview" aria-labelledby="preview-title">
+    <div class="preview-bar"><h2 id="preview-title"></h2><button type="button" class="close-preview">Close <span aria-hidden="true">×</span></button></div>
+    <img class="preview-image" alt="">
+  </dialog>
   <script src="main.js" defer></script>
 </body>
 </html>
