@@ -74,13 +74,13 @@
   const image = preview.querySelector('.preview-image');
   const close = preview.querySelector('.close-preview');
 
-  for (const link of document.querySelectorAll('.cover-link')) {
+  for (const link of document.querySelectorAll('.enlarge')) {
     link.addEventListener('click', event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       title.textContent = link.closest('.project').querySelector('h3').textContent;
       image.src = link.href;
-      image.alt = link.querySelector('img').alt;
+      image.alt = link.closest('.project-media').querySelector('img').alt;
       preview.showModal();
       close.focus();
     });
