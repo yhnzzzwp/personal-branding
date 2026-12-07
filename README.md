@@ -7,7 +7,7 @@ Portofolio ini menampilkan karya data science, agentic AI, dan Web3, foto kompet
 ## Proyek
 
 - [SignalGate](https://github.com/yhnzzzwp/signalgate#readme)
-- [Personal Health Record](https://github.com/yhnzzzwp/personal-health-record#readme)
+- [Personal Health Record](https://github.com/yhnzzzwp/personal-health-record#readme) — prototipe rekam medis terenkripsi dengan demo lokal di Hardhat.
 - [APERTIO](https://github.com/devbycpw/jujur#readme)
 - [Redline](https://github.com/yhnzzzwp/redline-web#readme)
 - [REA Photobooth](https://github.com/yhnzzzwp/rea-photobooth-web#readme)
